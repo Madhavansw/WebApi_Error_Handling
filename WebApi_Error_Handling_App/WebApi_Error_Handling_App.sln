@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36221.1 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebApi_Error_Handling_App", "WebApi_Error_Handling_App\WebApi_Error_Handling_App.csproj", "{DEDE1F39-659F-4040-962F-02D08CB0BEFD}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DEDE1F39-659F-4040-962F-02D08CB0BEFD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DEDE1F39-659F-4040-962F-02D08CB0BEFD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DEDE1F39-659F-4040-962F-02D08CB0BEFD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DEDE1F39-659F-4040-962F-02D08CB0BEFD}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {C82B4933-32F0-40AA-8785-A65939EC6563}
+	EndGlobalSection
+EndGlobal
