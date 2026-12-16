@@ -1,0 +1,112 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using WebApi_Error_Handling_App.Data;
+using WebApi_Error_Handling_App.Models;
+namespace WebApi_Error_Handling_App.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class ProductController : ControllerBase
+    {
+        private readonly ProductDbContext _context;
+
+        public ProductController(ProductDbContext context)
+        {
+            _context = context;
+        }
+
+        // GET: api/product
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            var products = await _context.Products
+                .FromSqlRaw("EXEC dbo.usp_Product_GetAll")
+                .AsNoTracking()
+                .ToListAsync();
+
+            return Ok(products);
+        }
+
+        // GET: api/product/1
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var products = await _context.Products
+                .FromSqlInterpolated(
+                    $"EXEC dbo.usp_Product_GetById @ProductId={id}")
+                .AsNoTracking()
+                .ToListAsync();
+
+            var product = products.SingleOrDefault();
+
+            if (product == null)
+                return NotFound("Product not found.");
+
+            return Ok(product);
+        }
+
+        // POST: api/product
+        [HttpPost]
+        public async Task<IActionResult> Create(ProductRequest request)
+        {
+            var products = await _context.Products
+                .FromSqlInterpolated($@"
+                EXEC dbo.usp_Product_Insert
+                    @ProductName={request.ProductName},
+                    @Description={request.Description},
+                    @Price={request.Price},
+                    @StockQuantity={request.StockQuantity}")
+                .AsNoTracking()
+                .ToListAsync();
+
+            var product = products.Single();
+
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = product.ProductId },
+                product);
+        }
+
+        // PUT: api/product/1
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(
+            int id, ProductRequest request)
+        {
+            var products = await _context.Products
+                .FromSqlInterpolated($@"
+                EXEC dbo.usp_Product_Update
+                    @ProductId={id},
+                    @ProductName={request.ProductName},
+                    @Description={request.Description},
+                    @Price={request.Price},
+                    @StockQuantity={request.StockQuantity}")
+                .AsNoTracking()
+                .ToListAsync();
+
+            var product = products.SingleOrDefault();
+
+            if (product == null)
+                return NotFound("Product not found.");
+
+            return Ok(product);
+        }
+
+        // DELETE: api/product/1
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var products = await _context.Products
+                .FromSqlInterpolated(
+                    $"EXEC dbo.usp_Product_Delete @ProductId={id}")
+                .AsNoTracking()
+                .ToListAsync();
+
+            var deletedProduct = products.SingleOrDefault();
+
+            if (deletedProduct == null)
+                return NotFound("Product not found.");
+
+            return NoContent();
+        }
+    }
+}
