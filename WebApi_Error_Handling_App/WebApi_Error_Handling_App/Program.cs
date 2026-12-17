@@ -1,7 +1,28 @@
 using Microsoft.EntityFrameworkCore;
 using WebApi_Error_Handling_App.Data;
+using Microsoft.Extensions.Caching.Hybrid;
+using WebApi_Error_Handling_App.Repositories;
+using WebApi_Error_Handling_App.Service;
+
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddStackExchangeRedisCache(o =>
+{
+    o.Configuration = builder.Configuration.GetConnectionString("Redis");
+    o.InstanceName = "myapp:";
+});
+
+builder.Services.AddHybridCache(o =>
+{
+    o.DefaultEntryOptions = new HybridCacheEntryOptions
+    {
+        Expiration = TimeSpan.FromMinutes(5),           // Redis
+        LocalCacheExpiration = TimeSpan.FromSeconds(30) // in-memory
+    };
+});
+
+builder.Services.AddScoped<IProductRepository, ProductRepository>(); // your data access
+builder.Services.AddScoped<ProductService>();
 
 // Add services to the container.
 
