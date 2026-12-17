@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using WebApi_Error_Handling_App.Data;
 using WebApi_Error_Handling_App.Models;
 namespace WebApi_Error_Handling_App.Controllers
@@ -8,36 +9,64 @@ namespace WebApi_Error_Handling_App.Controllers
     [Route("api/[controller]")]
     public class ProductController : ControllerBase
     {
-        private readonly ProductDbContext _context;
 
-        public ProductController(ProductDbContext context)
+        private readonly ProductDbContext _context;
+        private readonly IMemoryCache _cache;
+
+        public ProductController(
+            ProductDbContext context,
+            IMemoryCache cache)
         {
             _context = context;
+            _cache = cache;
         }
 
-        // GET: api/product
+
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            var products = await _context.Products
-                .FromSqlRaw("EXEC dbo.usp_Product_GetAll")
-                .AsNoTracking()
-                .ToListAsync();
+            const string cacheKey = "Products_All";
+
+            var products = await _cache.GetOrCreateAsync(
+                cacheKey,
+                async entry =>
+                {
+                    // Cache expiration: 5 minutes
+                    entry.AbsoluteExpirationRelativeToNow =
+                        TimeSpan.FromMinutes(5);
+
+                    // Execute stored procedure only on cache miss
+                    return await _context.Products
+                        .FromSqlRaw("EXEC dbo.usp_Product_GetAll")
+                        .AsNoTracking()
+                        .ToListAsync();
+                });
 
             return Ok(products);
         }
 
-        // GET: api/product/1
+
+
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var products = await _context.Products
-                .FromSqlInterpolated(
-                    $"EXEC dbo.usp_Product_GetById @ProductId={id}")
-                .AsNoTracking()
-                .ToListAsync();
+            string cacheKey = $"Product_{id}";
 
-            var product = products.SingleOrDefault();
+            var product = await _cache.GetOrCreateAsync(
+                cacheKey,
+                async entry =>
+                {
+                    entry.AbsoluteExpirationRelativeToNow =
+                        TimeSpan.FromMinutes(5);
+
+                    var products = await _context.Products
+                        .FromSqlInterpolated(
+                            $"EXEC dbo.usp_Product_GetById @ProductId={id}")
+                        .AsNoTracking()
+                        .ToListAsync();
+
+                    return products.SingleOrDefault();
+                });
 
             if (product == null)
                 return NotFound("Product not found.");
@@ -60,6 +89,9 @@ namespace WebApi_Error_Handling_App.Controllers
                 .ToListAsync();
 
             var product = products.Single();
+
+            // Invalidate product list cache
+            ClearProductCache();
 
             return CreatedAtAction(
                 nameof(GetById),
@@ -88,6 +120,9 @@ namespace WebApi_Error_Handling_App.Controllers
             if (product == null)
                 return NotFound("Product not found.");
 
+            // Invalidate list and individual product cache
+            ClearProductCache(id);
+
             return Ok(product);
         }
 
@@ -106,7 +141,23 @@ namespace WebApi_Error_Handling_App.Controllers
             if (deletedProduct == null)
                 return NotFound("Product not found.");
 
+            // Invalidate list and individual product cache
+            ClearProductCache(id);
+
             return NoContent();
         }
+
+        private void ClearProductCache(int? productId = null)
+        {
+            // Remove cached product list
+            _cache.Remove("Products_All");
+
+            // Remove individual product cache
+            if (productId.HasValue)
+            {
+                _cache.Remove($"Product_{productId.Value}");
+            }
+        }
+
     }
 }
