@@ -1,0 +1,81 @@
+﻿@{
+    ViewBag.Title = "Edit Employee";
+}
+
+<h2>Edit Employee</h2>
+
+@Html.AntiForgeryToken()
+
+<input type="hidden" id="Id" />
+
+<div>
+    <label>Name</label>
+    <input type="text" id="Name" class="form-control" />
+
+    <label>Department</label>
+    <input type="text" id="Department" class="form-control" />
+
+    <label>Salary</label>
+    <input type="number" id="Salary" class="form-control" />
+
+    <br />
+
+    <button type="button" id="btnUpdate">Update</button>
+</div>
+
+<script>
+
+    // READ: Load employee data
+    $(document).ready(function () {
+
+        var id = new URLSearchParams(window.location.search)
+                    .get("id");
+
+        $.ajax({
+            url: '@Url.Action("GetEmployee", "Employee")',
+            type: 'GET',
+            data: { id: id },
+
+            success: function (employee) {
+
+                if (employee.success === false) {
+                    alert(employee.message);
+                    return;
+                }
+
+                $("#Id").val(employee.Id);
+                $("#Name").val(employee.Name);
+                $("#Department").val(employee.Department);
+                $("#Salary").val(employee.Salary);
+            }
+        });
+    });
+
+
+    // UPDATE: Save employee changes
+    $("#btnUpdate").click(function () {
+
+        $.ajax({
+            url: '@Url.Action("Edit", "Employee")',
+            type: 'POST',
+
+            data: {
+                __RequestVerificationToken:
+                    $('input[name="__RequestVerificationToken"]').val(),
+                Id: $("#Id").val(),
+                Name: $("#Name").val(),
+                Department: $("#Department").val(),
+                Salary: $("#Salary").val()
+            },
+
+            success: function (response) {
+                alert(response.message);
+            },
+
+            error: function () {
+                alert("Error updating employee.");
+            }
+        });
+    });
+
+</script>

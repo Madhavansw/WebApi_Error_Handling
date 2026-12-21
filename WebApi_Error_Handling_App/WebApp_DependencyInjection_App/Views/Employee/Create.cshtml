@@ -1,0 +1,57 @@
+﻿@{
+    ViewBag.Title = "Create Employee";
+}
+
+<h2>Create Employee</h2>
+
+@Html.AntiForgeryToken()
+
+<div>
+    <label>Name</label>
+    <input type="text" id="Name" class="form-control" />
+
+    <label>Department</label>
+    <input type="text" id="Department" class="form-control" />
+
+    <label>Salary</label>
+    <input type="number" id="Salary" class="form-control" />
+
+    <br />
+
+    <button type="button" id="btnCreate">Create</button>
+</div>
+
+<script>
+    $("#btnCreate").click(function () {
+
+        var employee = {
+            Name: $("#Name").val(),
+            Department: $("#Department").val(),
+            Salary: $("#Salary").val()
+        };
+
+        $.ajax({
+            url: '@Url.Action("Create", "Employee")',
+            type: 'POST',
+            data: {
+                __RequestVerificationToken:
+                    $('input[name="__RequestVerificationToken"]').val(),
+                Name: employee.Name,
+                Department: employee.Department,
+                Salary: employee.Salary
+            },
+            success: function (response) {
+                alert(response.message);
+
+                if (response.success) {
+                    $("#Name").val("");
+                    $("#Department").val("");
+                    $("#Salary").val("");
+                }
+            },
+            error: function () {
+                alert("Error creating employee.");
+            }
+        });
+    });
+</script>

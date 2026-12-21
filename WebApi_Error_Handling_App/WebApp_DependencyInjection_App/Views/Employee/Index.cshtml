@@ -1,0 +1,348 @@
+﻿@{
+    ViewBag.Title = "Employee CRUD";
+}
+
+<h2>Employee Management</h2>
+
+@Html.AntiForgeryToken()
+
+<div>
+    <input type="hidden" id="Id" />
+
+    <label>Name</label>
+    <input type="text" id="Name" />
+
+    <label>Department</label>
+    <input type="text" id="Department" />
+
+    <label>Salary</label>
+    <input type="number" id="Salary" />
+
+    <button type="button" id="btnSave">Save</button>
+    <button type="button" id="btnClear">Clear</button>
+</div>
+
+<hr />
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Name</th>
+            <th>Department</th>
+            <th>Salary</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody id="employeeTable"></tbody>
+</table>
+
+@section scripts {
+
+    <script>
+
+    var getAllUrl = '@Url.Action("GetEmployees", "Employee")';
+    var getByIdUrl = '@Url.Action("GetEmployee", "Employee")';
+    var createUrl = '@Url.Action("Create", "Employee")';
+    var editUrl = '@Url.Action("Edit", "Employee")';
+    var deleteUrl = '@Url.Action("Delete", "Employee")';
+
+    // =================================
+    // 1. READ - GET ALL EMPLOYEES
+    // =================================
+
+    function loadEmployees() {
+
+        $.ajax({
+
+            url: getAllUrl,
+            type: 'GET',
+
+            success: function (employees) {
+
+                $("#employeeTable").empty();
+
+                $.each(employees, function (index, emp) {
+
+                    var row = $("<tr>");
+
+                    $("<td>").text(emp.Id).appendTo(row);
+                    $("<td>").text(emp.Name).appendTo(row);
+                    $("<td>").text(emp.Department).appendTo(row);
+                    $("<td>").text(emp.Salary).appendTo(row);
+
+                    var actions = $("<td>");
+
+                    $("<button>")
+                        .text("View")
+                        .addClass("btnView")
+                        .attr("data-id", emp.Id)
+                        .appendTo(actions);
+
+                    $("<button>")
+                        .text("Edit")
+                        .addClass("btnEdit")
+                        .attr("data-id", emp.Id)
+                        .appendTo(actions);
+
+                    $("<button>")
+                        .text("Delete")
+                        .addClass("btnDelete")
+                        .attr("data-id", emp.Id)
+                        .appendTo(actions);
+
+                    actions.appendTo(row);
+
+                    $("#employeeTable").append(row);
+                });
+            },
+
+            error: function () {
+                alert("Error loading employees.");
+            }
+        });
+    }
+
+
+    // =================================
+    // 2. CREATE - INSERT EMPLOYEE
+    // =================================
+
+    function createEmployee() {
+
+        var employee = {
+            Name: $("#Name").val(),
+            Department: $("#Department").val(),
+            Salary: $("#Salary").val()
+        };
+
+        $.ajax({
+
+            url: createUrl,
+            type: 'POST',
+
+            data: {
+                __RequestVerificationToken:
+                    $('input[name="__RequestVerificationToken"]').val(),
+                Name: employee.Name,
+                Department: employee.Department,
+                Salary: employee.Salary
+            },
+
+            success: function (response) {
+
+                alert(response.message);
+
+                if (response.success) {
+                    clearForm();
+                    loadEmployees();
+                }
+            },
+
+            error: function () {
+                alert("Error creating employee.");
+            }
+        });
+    }
+
+
+    // =================================
+    // 3. UPDATE - EDIT EMPLOYEE
+    // =================================
+
+    function updateEmployee() {
+
+        var employee = {
+            Id: $("#Id").val(),
+            Name: $("#Name").val(),
+            Department: $("#Department").val(),
+            Salary: $("#Salary").val()
+        };
+
+        $.ajax({
+
+            url: editUrl,
+            type: 'POST',
+
+            data: {
+                __RequestVerificationToken:
+                    $('input[name="__RequestVerificationToken"]').val(),
+                Id: employee.Id,
+                Name: employee.Name,
+                Department: employee.Department,
+                Salary: employee.Salary
+            },
+
+            success: function (response) {
+
+                alert(response.message);
+
+                if (response.success) {
+                    clearForm();
+                    loadEmployees();
+                }
+            },
+
+            error: function () {
+                alert("Error updating employee.");
+            }
+        });
+    }
+
+
+    // =================================
+    // 4. READ - GET EMPLOYEE BY ID
+    // =================================
+
+    function getEmployeeById(id) {
+
+        $.ajax({
+
+            url: getByIdUrl,
+            type: 'GET',
+
+            data: { id: id },
+
+            success: function (employee) {
+
+                if (employee.success === false) {
+                    alert(employee.message);
+                    return;
+                }
+
+                $("#Id").val(employee.Id);
+                $("#Name").val(employee.Name);
+                $("#Department").val(employee.Department);
+                $("#Salary").val(employee.Salary);
+            }
+        });
+    }
+
+
+    // =================================
+    // 5. DELETE - REMOVE EMPLOYEE
+    // =================================
+
+    function deleteEmployee(id) {
+
+        if (!confirm("Are you sure you want to delete?")) {
+            return;
+        }
+
+        $.ajax({
+
+            url: deleteUrl,
+            type: 'POST',
+
+            data: {
+                id: id,
+                __RequestVerificationToken:
+                    $('input[name="__RequestVerificationToken"]').val()
+            },
+
+            success: function (response) {
+
+                alert(response.message);
+
+                if (response.success) {
+                    loadEmployees();
+                }
+            },
+
+            error: function () {
+                alert("Error deleting employee.");
+            }
+        });
+    }
+
+
+    // =================================
+    // BUTTON EVENTS
+    // =================================
+
+    // Save or Update
+    $("#btnSave").click(function () {
+
+        var id = $("#Id").val();
+
+        if (id) {
+            updateEmployee();
+        }
+        else {
+            createEmployee();
+        }
+    });
+
+
+    // View employee
+    $(document).on("click", ".btnView", function () {
+
+        var id = $(this).attr("data-id");
+
+        $.ajax({
+            url: getByIdUrl,
+            type: 'GET',
+            data: { id: id },
+
+            success: function (employee) {
+
+                if (employee.success === false) {
+                    alert(employee.message);
+                    return;
+                }
+
+                alert(
+                    "Name: " + employee.Name +
+                    "\nDepartment: " + employee.Department +
+                    "\nSalary: " + employee.Salary
+                );
+            }
+        });
+    });
+
+
+    // Edit employee
+    $(document).on("click", ".btnEdit", function () {
+
+        var id = $(this).attr("data-id");
+
+        getEmployeeById(id);
+
+        $("#btnSave").text("Update Employee");
+    });
+
+
+    // Delete employee
+    $(document).on("click", ".btnDelete", function () {
+
+        var id = $(this).attr("data-id");
+
+        deleteEmployee(id);
+    });
+
+
+    // Clear form
+    function clearForm() {
+
+        $("#Id").val("");
+        $("#Name").val("");
+        $("#Department").val("");
+        $("#Salary").val("");
+
+        $("#btnSave").text("Save");
+    }
+
+
+    $("#btnClear").click(function () {
+        clearForm();
+    });
+
+
+    // Load employees when page opens
+    $(document).ready(function () {
+        loadEmployees();
+    });
+
+    </script>
+}
