@@ -15,8 +15,17 @@ namespace WebApp_DependencyInjection_App.Controllers
             {
                 _service = service;
             }
+        public ActionResult Details(int id)
+        {
+            var employee = _service.GetEmployee(id);
 
-            public ActionResult Index()
+            if (employee == null)
+                return HttpNotFound();
+
+            return View(employee);
+        }
+
+        public ActionResult Index()
             {
                 var employees = _service.GetEmployees();
 
