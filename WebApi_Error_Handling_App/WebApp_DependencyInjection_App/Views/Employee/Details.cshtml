@@ -1,42 +1,63 @@
-﻿@model WebApp_DependencyInjection_App.Models.Employee
-
-@{
-    ViewBag.Title = "Details";
+﻿@{
+    ViewBag.Title = "Employee Details";
 }
 
-<h2>Details</h2>
+<h2>Employee Details</h2>
 
-<div>
-    <h4>Employee</h4>
-    <hr />
-    <dl class="dl-horizontal">
-        <dt>
-            @Html.DisplayNameFor(model => model.Name)
-        </dt>
+<table class="table table-bordered">
 
-        <dd>
-            @Html.DisplayFor(model => model.Name)
-        </dd>
+    <tr>
+        <th>Employee ID</th>
+        <td id="Id"></td>
+    </tr>
 
-        <dt>
-            @Html.DisplayNameFor(model => model.Department)
-        </dt>
+    <tr>
+        <th>Name</th>
+        <td id="Name"></td>
+    </tr>
 
-        <dd>
-            @Html.DisplayFor(model => model.Department)
-        </dd>
+    <tr>
+        <th>Department</th>
+        <td id="Department"></td>
+    </tr>
 
-        <dt>
-            @Html.DisplayNameFor(model => model.Salary)
-        </dt>
+    <tr>
+        <th>Salary</th>
+        <td id="Salary"></td>
+    </tr>
 
-        <dd>
-            @Html.DisplayFor(model => model.Salary)
-        </dd>
+</table>
 
-    </dl>
-</div>
-<p>
-    @Html.ActionLink("Edit", "Edit", new { id = Model.Id }) |
-    @Html.ActionLink("Back to List", "Index")
-</p>
+<script>
+
+    $(document).ready(function () {
+
+        var id = new URLSearchParams(window.location.search)
+                    .get("id");
+
+        $.ajax({
+
+            url: '@Url.Action("GetEmployee", "Employee")',
+            type: 'GET',
+            data: { id: id },
+
+            success: function (employee) {
+
+                if (employee.success === false) {
+                    alert(employee.message);
+                    return;
+                }
+
+                $("#Id").text(employee.Id);
+                $("#Name").text(employee.Name);
+                $("#Department").text(employee.Department);
+                $("#Salary").text(employee.Salary);
+            },
+
+            error: function () {
+                alert("Unable to load employee details.");
+            }
+        });
+    });
+
+</script>

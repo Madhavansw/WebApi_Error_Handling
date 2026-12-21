@@ -1,56 +1,57 @@
-﻿@model WebApp_DependencyInjection_App.Models.Employee
-
-@{
-    ViewBag.Title = "Create";
+﻿@{
+    ViewBag.Title = "Create Employee";
 }
 
-<h2>Create</h2>
+<h2>Create Employee</h2>
 
-
-@using (Html.BeginForm()) 
-{
-    @Html.AntiForgeryToken()
-    
-    <div class="form-horizontal">
-        <h4>Employee</h4>
-        <hr />
-        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
-        <div class="form-group">
-            @Html.LabelFor(model => model.Name, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @class = "form-control" } })
-                @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
-            </div>
-        </div>
-
-        <div class="form-group">
-            @Html.LabelFor(model => model.Department, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.Department, new { htmlAttributes = new { @class = "form-control" } })
-                @Html.ValidationMessageFor(model => model.Department, "", new { @class = "text-danger" })
-            </div>
-        </div>
-
-        <div class="form-group">
-            @Html.LabelFor(model => model.Salary, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.Salary, new { htmlAttributes = new { @class = "form-control" } })
-                @Html.ValidationMessageFor(model => model.Salary, "", new { @class = "text-danger" })
-            </div>
-        </div>
-
-        <div class="form-group">
-            <div class="col-md-offset-2 col-md-10">
-                <input type="submit" value="Create" class="btn btn-default" />
-            </div>
-        </div>
-    </div>
-}
+@Html.AntiForgeryToken()
 
 <div>
-    @Html.ActionLink("Back to List", "Index")
+    <label>Name</label>
+    <input type="text" id="Name" class="form-control" />
+
+    <label>Department</label>
+    <input type="text" id="Department" class="form-control" />
+
+    <label>Salary</label>
+    <input type="number" id="Salary" class="form-control" />
+
+    <br />
+
+    <button type="button" id="btnCreate">Create</button>
 </div>
 
-@section Scripts {
-    @Scripts.Render("~/bundles/jqueryval")
-}
+<script>
+    $("#btnCreate").click(function () {
+
+        var employee = {
+            Name: $("#Name").val(),
+            Department: $("#Department").val(),
+            Salary: $("#Salary").val()
+        };
+
+        $.ajax({
+            url: '@Url.Action("Create", "Employee")',
+            type: 'POST',
+            data: {
+                __RequestVerificationToken:
+                    $('input[name="__RequestVerificationToken"]').val(),
+                Name: employee.Name,
+                Department: employee.Department,
+                Salary: employee.Salary
+            },
+            success: function (response) {
+                alert(response.message);
+
+                if (response.success) {
+                    $("#Name").val("");
+                    $("#Department").val("");
+                    $("#Salary").val("");
+                }
+            },
+            error: function () {
+                alert("Error creating employee.");
+            }
+        });
+    });
+</script>
