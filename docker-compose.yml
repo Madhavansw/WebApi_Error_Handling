@@ -1,0 +1,6 @@
+services:
+  webapi_error_handling_app:
+    image: ${DOCKER_REGISTRY-}webapierrorhandlingapp
+    build:
+      context: .
+      dockerfile: WebApi_Error_Handling_App/Dockerfile
