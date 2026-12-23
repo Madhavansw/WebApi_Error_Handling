@@ -1,0 +1,64 @@
+
+name: Build and Deploy .NET 8 API to Local Docker
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+
+      # 1. Checkout source code
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # 2. Setup .NET 8
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      # 3. Restore NuGet packages
+      - name: Restore Dependencies
+        run: dotnet restore WebApi_Error_Handling_App.sln
+
+      # 4. Build application
+      - name: Build Application
+        run: dotnet build WebApi_Error_Handling_App.sln --configuration Release --no-restore
+
+      # 5. Publish application
+      - name: Publish Application
+        run: dotnet publish WebApi_Error_Handling_App/WebApi_Error_Handling_App.csproj -c Release -o ./publish
+
+      # 6. Build Docker image
+      - name: Build Docker Image
+        run: docker build -t webapi-error-handling-app:latest .
+
+      # 7. Remove existing container
+      - name: Remove Existing Container
+        shell: pwsh
+        run: |
+          $container = docker ps -aq --filter "name=^webapi-error-handling-app$"
+
+          if ($container) {
+            docker rm -f webapi-error-handling-app
+          }
+
+      # 8. Deploy container to local Docker
+      - name: Deploy to Local Docker
+        run: |
+          docker run -d `
+            --name webapi-error-handling-app `
+            --restart unless-stopped `
+            -p 8080:8080 `
+            webapi-error-handling-app:latest
+
+      # 9. Verify deployment
+      - name: Verify Deployment
+        run: docker ps
