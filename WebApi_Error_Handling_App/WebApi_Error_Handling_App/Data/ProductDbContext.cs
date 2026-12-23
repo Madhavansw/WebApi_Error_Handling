@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using WebApi_Error_Handling_App.Models;
 
-namespace WebApi_Error_Handling_App.Data;
-
-public partial class ProductDbContext : DbContext
+namespace WebApi_Error_Handling_App.Data
+{
+    public partial class ProductDbContext : DbContext
 {
     public ProductDbContext(DbContextOptions<ProductDbContext> options)
         : base(options)
@@ -30,4 +30,5 @@ public partial class ProductDbContext : DbContext
     }
 
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
+}
 }

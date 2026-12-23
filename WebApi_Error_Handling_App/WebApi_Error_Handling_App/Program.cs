@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using WebApi_Error_Handling_App.Data;
 using Microsoft.Extensions.Caching.Hybrid;
+using WebApi_Error_Handling_App.Data;
 using WebApi_Error_Handling_App.Repositories;
 using WebApi_Error_Handling_App.Service;
+using WebApi_Error_Handling_App.UnitWorkFlow;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,6 +21,28 @@ builder.Services.AddHybridCache(o =>
         LocalCacheExpiration = TimeSpan.FromSeconds(30) // in-memory
     };
 });
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+
+builder.Services.AddScoped<IDepartmentRepository, DepartmentRepository>();
+
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+builder.Services.AddScoped<DepartmentService>();
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped(
+    typeof(IGenericRepository<>),
+    typeof(GenericRepository<>));
+
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 
 builder.Services.AddScoped<IProductRepository, ProductRepository>(); // your data access
 builder.Services.AddScoped<ProductService>();
